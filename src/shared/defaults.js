@@ -51,6 +51,9 @@ var UNRAVELER_DEFAULTS = {
   /** Expand the History tab ("Load more"). */
   expandHistory: true,
 
+  /** Expand a truncated issue description ("Show full description"). */
+  expandDescription: true,
+
   /**
    * Fall back to matching button *text* when no known data-testid is found.
    * This is the escape hatch for Atlassian renaming testids. Slightly riskier
@@ -113,6 +116,15 @@ var UNRAVELER_SELECTORS = {
   ],
 
   /**
+   * A toggle, not a pager: the same button flips to "Hide full description"
+   * with aria-expanded="true" once open. collect() in expander.js skips
+   * expanded controls, so it is clicked once and never collapsed again.
+   */
+  description: [
+    '[data-testid="description-field.description-truncation.toggle"]'
+  ],
+
+  /**
    * One element per comment, each carrying the numeric comment id that
    * findLatest() maxes over (newest = highest, since Jira issues ids in
    * creation order). Jira Cloud dropped the old `comment-<n>` DOM id — the id
@@ -158,6 +170,9 @@ var UNRAVELER_TEXT_PATTERNS = {
     /^load\s+more$/i,
     /^load\s+\d+\s+older\s+history\s+items?$/i,
     /^show\s+more\s+history$/i
+  ],
+  description: [
+    /^show\s+full\s+description$/i
   ]
 };
 

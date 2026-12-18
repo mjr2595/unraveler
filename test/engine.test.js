@@ -37,6 +37,23 @@ function check(name, cond, detail) {
 const LOAD_MORE = 'issue.activity.common.component.load-more-button.loading-button';
 const SHOW_REPLIES = 'issue-view-activity-comment.comment-show-more-replies.show-more-button';
 const HISTORY_WRAP = 'issue-history.ui.history-items.load-more-button';
+const DESC_TOGGLE = 'description-field.description-truncation.toggle';
+
+/**
+ * The real description toggle: one node that flips between
+ * "Show full description" and "Hide full description" via aria-expanded.
+ */
+function makeDescToggle(container, onToggle) {
+  const btn = new El('button', { 'data-testid': DESC_TOGGLE, 'aria-expanded': 'false' }, 'Show full description');
+  btn.addEventListener('click', () => {
+    const open = btn.getAttribute('aria-expanded') !== 'true';
+    btn.setAttribute('aria-expanded', String(open));
+    btn.innerText = open ? 'Hide full description' : 'Show full description';
+    if (onToggle) onToggle(open);
+  });
+  container.append(btn);
+  return btn;
+}
 
 function feed() {
   const f = new El('div', { 'data-testid': 'issue.activity.feed' });
@@ -346,6 +363,107 @@ console.log('\n15. No-op on a page with nothing to expand');
   const r = await Engine.run(CFG);
   check('zero clicks', r.clicks === 0, `clicks=${r.clicks}`);
   check('reason is complete', r.reason === 'complete', r.reason);
+}
+
+// ---------------------------------------------------------------------
+console.log('\n16. Description toggle is expanded once and never collapsed');
+{
+  resetDom();
+  const f = feed();
+  const toggles = [];
+  const btn = makeDescToggle(f, (open) => toggles.push(open));
+
+  const r = await Engine.run(CFG);
+  check('clicked exactly once', r.clicks === 1, `clicks=${r.clicks}, toggles=${toggles.join(',')}`);
+  check('left expanded', btn.getAttribute('aria-expanded') === 'true', btn.getAttribute('aria-expanded'));
+  check('label is "Hide full description"', btn.innerText === 'Hide full description', btn.innerText);
+  check('reason is complete', r.reason === 'complete', r.reason);
+  check('not blacklisted', r.blocked === 0, `blocked=${r.blocked}`);
+}
+
+// ---------------------------------------------------------------------
+console.log('\n17. An already-expanded description is left alone');
+{
+  resetDom();
+  const f = feed();
+  const btn = makeDescToggle(f);
+  btn.setAttribute('aria-expanded', 'true');
+  btn.innerText = 'Hide full description';
+
+  const r = await Engine.run(CFG);
+  check('zero clicks', r.clicks === 0, `clicks=${r.clicks}`);
+  check('still expanded', btn.getAttribute('aria-expanded') === 'true', btn.getAttribute('aria-expanded'));
+}
+
+// ---------------------------------------------------------------------
+console.log('\n18. Description toggle respects expandDescription');
+{
+  resetDom();
+  const f = feed();
+  makeDescToggle(f);
+
+  const off = Engine._internals.collect({ ...CFG, expandDescription: false });
+  check('skipped when disabled', off.elements.length === 0, `matched=${off.elements.length}`);
+
+  const on = Engine._internals.collect({ ...CFG, expandDescription: true });
+  check('found when enabled', on.elements.length === 1, `matched=${on.elements.length}`);
+}
+
+// ---------------------------------------------------------------------
+console.log('\n19. Description text fallback, and it never matches "Hide"');
+{
+  resetDom();
+  const f = feed();
+  const btn = new El('button', { 'data-testid': 'renamed.toggle' }, 'Show full description');
+  f.append(btn);
+  let clicked = 0;
+  btn.addEventListener('click', () => { clicked++; btn.innerText = 'Hide full description'; });
+
+  const r = await Engine.run(CFG);
+  check('found by text', clicked === 1, `clicked=${clicked}`);
+  check('flagged usedFallback', r.usedFallback === true, `usedFallback=${r.usedFallback}`);
+  check('did not click "Hide full description"', r.clicks === 1, `clicks=${r.clicks}`);
+}
+
+// ---------------------------------------------------------------------
+console.log('\n20. Multiple description toggles each expand once');
+{
+  resetDom();
+  const f = feed();
+  const a = new El('div', { id: 'panel-a' });
+  const b = new El('div', { id: 'panel-b' });
+  f.append(a, b);
+  const btnA = makeDescToggle(a);
+  const btnB = makeDescToggle(b);
+
+  const r = await Engine.run(CFG);
+  check('both expanded', btnA.getAttribute('aria-expanded') === 'true' && btnB.getAttribute('aria-expanded') === 'true');
+  check('two clicks', r.clicks === 2, `clicks=${r.clicks}`);
+}
+
+// ---------------------------------------------------------------------
+console.log('\n21. Description expands alongside comment paging');
+{
+  resetDom();
+  const f = feed();
+  const desc = makeDescToggle(f);
+  let remaining = 15;
+  const spawn = () => {
+    if (remaining <= 0) return;
+    makeLoadMore(f, `View ${remaining} remaining comments`, (btn) => {
+      const take = Math.min(10, remaining);
+      remaining -= take;
+      addComments(f, take);
+      btn.remove();
+      spawn();
+    });
+  };
+  spawn();
+
+  const r = await Engine.run(CFG);
+  check('description expanded', desc.getAttribute('aria-expanded') === 'true');
+  check('comments fully loaded', remaining === 0, `remaining=${remaining}`);
+  check('three clicks total', r.clicks === 3, `clicks=${r.clicks}`);
 }
 
 console.log(`\n${'='.repeat(46)}`);

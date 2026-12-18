@@ -8,7 +8,7 @@
   var $ = function (id) { return document.getElementById(id); };
 
   var BOOLEAN_FIELDS = [
-    'enabled', 'autoRun', 'expandComments', 'expandHistory',
+    'enabled', 'autoRun', 'expandComments', 'expandHistory', 'expandDescription',
     'textFallback', 'preserveScroll', 'shiftClick', 'showScrollButton', 'debug'
   ];
 

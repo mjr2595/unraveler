@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Unraveler — Jira Thread Expander",
-  "version": "1.2.0",
-  "description": "Automatically expands Jira Cloud issue threads: 'Show more comments', 'Show more replies', and history 'Load more'.",
+  "version": "1.3.0",
+  "description": "Automatically expands Jira Cloud issues: 'Show more comments', 'Show more replies', history 'Load more', and full descriptions.",
   "minimum_chrome_version": "116",
 
   "permissions": ["storage", "scripting", "activeTab"],

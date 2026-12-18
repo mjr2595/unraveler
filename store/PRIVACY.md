@@ -1,9 +1,9 @@
 # Privacy Policy — Unraveler
 
-**Last updated: 2 October 2026**
+**Last updated: 18 December 2026**
 
-Unraveler is a Chrome extension that expands collapsed comment threads and History
-entries on Jira Cloud issue pages. It is open source; the source is at
+Unraveler is a Chrome extension that expands collapsed comment threads, History
+entries and truncated descriptions on Jira Cloud issue pages. It is open source; the source is at
 <https://github.com/mjr2595/unraveler>.
 
 ## Summary
@@ -19,8 +19,8 @@ Nothing is collected, transmitted, sold or shared. There is no third party invol
 Specifically:
 
 - **Page content stays in the page.** Unraveler reads the buttons on the Jira issue
-  you are looking at and clicks them. Comment text is never copied, stored, or sent
-  anywhere.
+  you are looking at and clicks them. Comment and description text is never copied,
+  stored, or sent anywhere.
 - **No account, no identifier.** The extension does not create or transmit an
   identifier of any kind.
 - **No network calls.** The extension makes no requests to any server, including one
@@ -43,7 +43,7 @@ deletes it.
 | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `storage`                                 | Saves your settings on this device / in your Chrome sync account.                                                                                               |
 | `scripting`                               | Registers the content script on a custom domain after you grant it from the popup.                                                                              |
-| Read and change data on `*.atlassian.net` | Reads and clicks the "Show more comments" / "Show more replies" / "Load more" buttons on Jira Cloud issues.                                                     |
+| Read and change data on `*.atlassian.net` | Reads and clicks the "Show more comments" / "Show more replies" / "Load more" / "Show full description" buttons on Jira Cloud issues.                           |
 | Request access to sites you choose        | Granted per-origin, and only when you click "Enable here" in the popup on a Jira instance running on a custom domain. It is never requested for any other site. |
 
 Unraveler never runs code fetched from the internet. All of its code ships inside the

@@ -142,8 +142,10 @@ var UnravelerEngine = (function () {
   // Candidate discovery
   // ---------------------------------------------------------------------
 
+  // The description sits at the top of the issue, so it goes first.
   function selectorsFor(cfg) {
     var list = [];
+    if (cfg.expandDescription) list = list.concat(UNRAVELER_SELECTORS.description);
     if (cfg.expandComments) list = list.concat(UNRAVELER_SELECTORS.comments);
     if (cfg.expandHistory) list = list.concat(UNRAVELER_SELECTORS.history);
     if (cfg.extraSelectors) {
@@ -157,6 +159,7 @@ var UnravelerEngine = (function () {
 
   function textPatternsFor(cfg) {
     var list = [];
+    if (cfg.expandDescription) list = list.concat(UNRAVELER_TEXT_PATTERNS.description);
     if (cfg.expandComments) list = list.concat(UNRAVELER_TEXT_PATTERNS.comments);
     if (cfg.expandHistory) list = list.concat(UNRAVELER_TEXT_PATTERNS.history);
     return list;
@@ -201,8 +204,19 @@ var UnravelerEngine = (function () {
   }
 
   /**
-   * All currently visible expander controls, testid-matched first and only
-   * falling back to text matching when the testids find nothing.
+   * Toggle-style expanders (the description's "Show full description") keep
+   * their node and testid once open and only flip aria-expanded. Clicking one
+   * again would collapse it, and its changed label would read as progress —
+   * an expand/collapse loop until the click cap.
+   */
+  function isExpanded(el) {
+    return el.getAttribute('aria-expanded') === 'true';
+  }
+
+  /**
+   * All currently visible, not-yet-expanded expander controls, testid-matched
+   * first and only falling back to text matching when the testids find
+   * nothing.
    * @returns {{ elements: Element[], usedFallback: boolean }}
    */
   function collect(cfg) {
@@ -218,7 +232,7 @@ var UnravelerEngine = (function () {
     var elements = [];
     for (var i = 0; i < raw.length; i++) {
       var el = resolveClickable(raw[i]);
-      if (!el || seen.has(el) || !isVisible(el)) continue;
+      if (!el || seen.has(el) || isExpanded(el) || !isVisible(el)) continue;
       seen.add(el);
       elements.push(el);
     }
@@ -493,6 +507,7 @@ var UnravelerEngine = (function () {
       contentSize: contentSize,
       isVisible: isVisible,
       isBusy: isBusy,
+      isExpanded: isExpanded,
       fireClick: fireClick
     }
   };

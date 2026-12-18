@@ -2,7 +2,8 @@
 
 Chrome extension that automatically **expands Jira Cloud issue threads** by clicking
 every _Show more comments_, _Show more replies_, and history _Load more_ button until
-the whole thread is on screen.
+the whole thread is on screen. Truncated descriptions get _Show full description_
+clicked too.
 
 ## Install
 
@@ -43,6 +44,7 @@ registers the content script for it. To make a host permanent instead, add it to
 | Expand automatically    | on          | Off = manual button / `Alt+Shift+E` only                                                    |
 | Comments & replies      | on          |                                                                                             |
 | History "Load more"     | on          |                                                                                             |
+| Full description        | on          | Clicks _Show full description_ once; never collapses it again                               |
 | Match button text       | on          | Fallback for when Atlassian renames a testid                                                |
 | Keep scroll position    | on          | Counters the [JRACLOUD-94212](https://jira.atlassian.com/browse/JRACLOUD-94212) jump-to-top |
 | Shift-click to load all | off         | Works on Jira Server/DC; unverified on Cloud, may do nothing                                |
@@ -69,7 +71,7 @@ The text fallback should keep things working in the meantime.
 
 ## Tests
 
-61 behavioural assertions run the real `src/content/expander.js` and
+78 behavioural assertions run the real `src/content/expander.js` and
 `src/content/latest.js` against a minimal DOM mock — no reimplementation of the logic
 under test.
 
@@ -81,7 +83,8 @@ deno run --allow-read test/engine.test.js && deno run --allow-read test/latest.t
 Covered: pagination to completion, the JRACLOUD-94212 collapse loop, click caps, busy /
 `aria-disabled` buttons, wrapper→button resolution, text-fallback activation, text-fallback
 false positives, per-thread signature isolation, blacklist isolation between siblings,
-shift-click propagation, feature toggles, scroll restoration (and leaving deliberate scrolls
+shift-click propagation, feature toggles, the description toggle (expanded once, never
+collapsed, text fallback, multiple toggles), scroll restoration (and leaving deliberate scrolls
 alone), malformed user selectors, empty pages, latest-comment detection (id / timestamp /
 document-order fallback, scroll targeting, master-switch guard), and scroll-to-top (every
 scrolled container around the issue, unrelated containers untouched, comment fallback,
